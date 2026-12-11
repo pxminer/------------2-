@@ -9,6 +9,7 @@ const MOB=matchMedia('(pointer:coarse)').matches||innerWidth<800;
 const E='power3.inOut',TILT=1.05,TAU=Math.PI*2;
 /* stable viewport height (100lvh): the mobile URL bar must not resize the canvas while scrolling */
 const pr=document.body.appendChild(Object.assign(document.createElement('div'),{style:'position:fixed;top:0;width:0;height:100lvh;pointer-events:none'}));
+const ps=document.body.appendChild(Object.assign(document.createElement('div'),{style:'position:fixed;top:0;width:0;height:100svh;pointer-events:none'}));
 const H=()=>pr.offsetHeight||innerHeight;
 
 /* ---------- renderer / scene ---------- */
@@ -76,7 +77,14 @@ if(N){
 let tl;
 function build(){
   tl&&(tl.scrollTrigger.kill(),tl.kill());
-  const a=innerWidth/H(),W=a>1.1,S=W?1:Math.min(1,a*1.2),X=W?1.2:0,Y=W?0:.5,xs=[X,-X,0,X];
+  const a=innerWidth/H(),W=a>1.1,X=W?1.2:0,xs=[X,-X,0,X];let S=1,Y=0;
+  if(!W){ /* phone: pizza sits right under the header and ends above the tallest text card */
+    const u=H()/2.9,nav=$('.nav').offsetHeight,tx=Math.max(...$$('.tx').map(t=>t.offsetHeight)),
+      sv=ps.offsetHeight||innerHeight,pb=parseFloat(getComputedStyle($('.in')).paddingBottom)||0,
+      top=nav+18,bot=sv-pb-tx-14;
+    S=Math.max(.3,Math.min(1,innerWidth*.9/(2*u),(bot-top)/(1.8*u)));
+    Y=(H()/2-(top+.87*S*u))/u;
+  }
   LY={S,X,Y};
   const c=h=>{const k=new THREE.Color(h);return{r:k.r,g:k.g,b:k.b}},root=document.documentElement,sl=story.map(r=>r.sl),sp=story.map(r=>r.sp);
   tl=gsap.timeline({defaults:{ease:E},scrollTrigger:{trigger:'#story',start:'top top',end:'bottom bottom',scrub:RM?true:1}});
@@ -176,7 +184,7 @@ gsap.ticker.add(()=>{
 let lw=innerWidth,rt;
 let sw=0,sh=0;
 const size=()=>{const w=innerWidth,h=H();if(w==sw&&h==sh)return;sw=w;sh=h;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()};
-size();build();
+size();build();document.fonts.ready.then(()=>{build();ScrollTrigger.refresh()});
 addEventListener('resize',()=>{size();clearTimeout(rt);rt=setTimeout(()=>{if(innerWidth!==lw){lw=innerWidth;build();ScrollTrigger.refresh()}},200)});
 
 /* ---------- loading: pizza 1 first, 2–4 in background ---------- */
