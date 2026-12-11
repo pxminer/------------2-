@@ -3,10 +3,13 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {DRACOLoader} from 'three/addons/loaders/DRACOLoader.js';
 
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-gsap.registerPlugin(ScrollTrigger);
+gsap.registerPlugin(ScrollTrigger);ScrollTrigger.config({ignoreMobileResize:true});
 const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const MOB=matchMedia('(pointer:coarse)').matches||innerWidth<800;
 const E='power3.inOut',TILT=1.05,TAU=Math.PI*2;
+/* stable viewport height (100lvh): the mobile URL bar must not resize the canvas while scrolling */
+const pr=document.body.appendChild(Object.assign(document.createElement('div'),{style:'position:fixed;top:0;width:0;height:100lvh;pointer-events:none'}));
+const H=()=>pr.offsetHeight||innerHeight;
 
 /* ---------- renderer / scene ---------- */
 const R=new THREE.WebGLRenderer({canvas:$('#gl'),antialias:!MOB,alpha:true});
@@ -19,7 +22,7 @@ const hemi=new THREE.HemisphereLight(0xffe6c8,0x40200f,1.1),
       rim=new THREE.PointLight(0xe8742a,14,12);
 key.position.set(2,4,4);rim.position.set(-3,1,-2);
 scene.add(hemi,key,rim);
-const C={z:4.6,ang:0,lx:0},B={v:0},M={x:0,y:0,tx:0,ty:0};
+const C={z:4.6,ang:0,lx:0,ly:0},B={v:0},M={x:0,y:0,tx:0,ty:0};
 let LY={S:1,X:1.2,Y:0},cur=0;
 
 /* ---------- rigs: slot(position/scale/tilt) > spin(timeline) > auto(idle) > model ---------- */
@@ -43,9 +46,15 @@ function wrap(obj){
   const o=new THREE.Group();o.add(w);o.scale.setScalar(2/Math.max(s.x,s.z));
   return o;
 }
+/* downscale scan textures (9 MB GLBs) so phones don't run out of GPU memory */
+function shrink(t,max){const i=t.image,s=Math.min(1,max/Math.max(i.width,i.height));if(s>=1)return;
+  const c=document.createElement('canvas');c.width=i.width*s|0;c.height=i.height*s|0;
+  c.getContext('2d').drawImage(i,0,0,c.width,c.height);i.close&&i.close();t.image=c;t.needsUpdate=true}
 function addModel(i,g){
   g.scene.traverse(o=>{if(o.isMesh){const m=o.material;m.metalness=0;m.roughness=.9;
-    if(m.map){m.map.anisotropy=4;m.emissiveMap=m.map;m.emissive.set(0xffffff);m.emissiveIntensity=.3}}});
+    if(MOB)m.normalMap=m.roughnessMap=m.metalnessMap=m.aoMap=null;
+    if(m.map){shrink(m.map,MOB?1024:2048);m.map.anisotropy=MOB?2:4;m.emissiveMap=m.map;m.emissive.set(0xffffff);m.emissiveIntensity=.3;R.initTexture(m.map)}
+    m.needsUpdate=true}});
   const copy=g.scene.clone(true);
   story[i].a.add(wrap(g.scene));menu[i].a.add(wrap(copy));
 }
@@ -67,7 +76,7 @@ if(N){
 let tl;
 function build(){
   tl&&(tl.scrollTrigger.kill(),tl.kill());
-  const a=innerWidth/innerHeight,W=a>1.1,S=W?1:Math.min(1,a*1.35),X=W?1.2:0,Y=W?0:.8,xs=[X,-X,0,X];
+  const a=innerWidth/H(),W=a>1.1,S=W?1:Math.min(1,a*1.2),X=W?1.2:0,Y=W?0:.5,xs=[X,-X,0,X];
   LY={S,X,Y};
   const c=h=>{const k=new THREE.Color(h);return{r:k.r,g:k.g,b:k.b}},root=document.documentElement,sl=story.map(r=>r.sl),sp=story.map(r=>r.sp);
   tl=gsap.timeline({defaults:{ease:E},scrollTrigger:{trigger:'#story',start:'top top',end:'bottom bottom',scrub:RM?true:1}});
@@ -76,7 +85,7 @@ function build(){
     tl.set(s.position,{x:xs[i],y:i?-4:Y,z:0},0).set(s.scale,{x:k,y:k,z:k},0)
       .set(s.rotation,{x:TILT,y:0,z:0},0).set(sp[i].rotation,{y:i?-3:0},0);
   });
-  tl.set(C,{z:4.6,ang:0,lx:0},0);
+  tl.set(C,{z:4.6,ang:0,lx:0,ly:0},0);
   const z=.001;
   /* 1→2: pizza 1 tilts and flies up, pizza 2 rises from below, camera dolly */
   tl.to(sl[0].position,{y:4.2,duration:.6},.7).to(sl[0].rotation,{x:TILT+1,z:.7,duration:.6},.7)
@@ -86,7 +95,7 @@ function build(){
     .to(key.color,{...c(0xff6a45),duration:.6},.7).to(rim.color,{...c(0xff3b2a),duration:.6},.7)
     .to(root,{'--glow':'rgba(214,52,34,.22)',duration:.6},.7);
   /* 2→3: zoom into pizza 2 until it fills the frame, then pizza 3 opens */
-  tl.to(C,{z:2.1,lx:xs[1],duration:.3},1.7).to(C,{z:4.6,lx:0,duration:.3},2)
+  tl.to(C,{z:2.1,lx:xs[1],ly:Y,duration:.3},1.7).to(C,{z:4.6,lx:0,ly:0,duration:.3},2)
     .to(sl[1].scale,{x:z,y:z,z,duration:.3},2)
     .to(sl[2].position,{y:Y,duration:.3},2).to(sp[2].rotation,{y:0,duration:.3},2)
     .to(key.color,{...c(0xffd27a),duration:.6},1.7).to(rim.color,{...c(0xffa000),duration:.6},1.7)
@@ -114,7 +123,12 @@ function pick(i){
   });
 }
 function menuMode(on){menuG.visible=on;story.forEach(r=>r.sl.visible=!on);on&&pick(cur)}
-$$('.card').forEach((c,i)=>{c.addEventListener('pointerenter',()=>pick(i));c.addEventListener('click',()=>pick(i))});
+$$('.card').forEach((c,i)=>{c.dataset.i=i;c.addEventListener('pointerenter',()=>pick(i));c.addEventListener('click',()=>pick(i))});
+/* mobile: swiping the menu carousel switches the pizza */
+if(matchMedia('(max-width:900px)').matches){
+  const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&pick(+e.target.dataset.i)),{root:$('.grid'),threshold:.6});
+  $$('.card').forEach(c=>io.observe(c));
+}
 
 /* ---------- interaction ---------- */
 addEventListener('pointermove',e=>{if(RM)return;M.tx=e.clientX/innerWidth*2-1;M.ty=e.clientY/innerHeight*2-1});
@@ -144,8 +158,8 @@ gsap.ticker.add(()=>{
   if(document.hidden)return;
   const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
   M.x+=(M.tx-M.x)*.05;M.y+=(M.ty-M.y)*.05;
-  cam.position.set(C.lx+Math.sin(C.ang)*C.z+M.x*.35,.25-M.y*.2,Math.cos(C.ang)*C.z);
-  cam.lookAt(C.lx,0,0);
+  cam.position.set(C.lx+Math.sin(C.ang)*C.z+M.x*.35,C.ly+.25-M.y*.2,Math.cos(C.ang)*C.z);
+  cam.lookAt(C.lx,C.ly,0);
   if(!RM){story.concat(menu).forEach(r=>r.a.rotation.y+=dt*.25)}
   if(pts){
     const p=pts.geometry.attributes.position.array,k=1+B.v*.9;
@@ -160,7 +174,8 @@ gsap.ticker.add(()=>{
 
 /* ---------- resize ---------- */
 let lw=innerWidth,rt;
-const size=()=>{R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()};
+let sw=0,sh=0;
+const size=()=>{const w=innerWidth,h=H();if(w==sw&&h==sh)return;sw=w;sh=h;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()};
 size();build();
 addEventListener('resize',()=>{size();clearTimeout(rt);rt=setTimeout(()=>{if(innerWidth!==lw){lw=innerWidth;build();ScrollTrigger.refresh()}},200)});
 
@@ -175,4 +190,5 @@ function intro(){
 await load(0,e=>{if(e.total)$('#pct').textContent=Math.round(e.loaded/e.total*100)+'%'});
 $('#pct').textContent='100%';
 intro();
+await new Promise(r=>setTimeout(r,MOB?1200:0)); /* let the first frames settle before the heavy downloads */
 for(let i=1;i<4;i++)await load(i);
