@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Forno Rosso — демо-концепт піцерії</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@700;800;900&family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@studio-freight/lenis@1.0.42/dist/lenis.min.js"></script>
+<script type="module" src="script.js"></script>
+</head>
+<body>
+<div id="pre"><b id="pct">0%</b><span>Розпалюємо піч</span></div>
+<div id="cur"></div>
+<canvas id="gl"></canvas>
+<div class="vig"></div>
+
+<header class="nav">
+  <a href="#story" class="hm">Головна</a><a href="#menu">Меню</a><a href="#contact" class="hm">Замовити</a>
+  <a class="logo" href="#story">Forno<br>Rosso</a>
+  <a href="#reviews" class="hm">Відгуки</a><a href="#contact">Контакти</a>
+</header>
+
+<main>
+<div id="story">
+  <section class="slide l" id="s1"><div class="in"><span class="bg">Pepperoni</span>
+    <div class="tx"><h1 id="h1">Forno Rosso</h1>
+      <p>Піца з дров'яної печі: тісто відпочиває 48 годин, а вогонь — 90 секунд на 480 °C.</p>
+      <p class="mini">Діаволо · пепероні · 210 ₴</p>
+      <div class="row"><a class="btn" href="#contact">Замовити</a><a class="btn ghost" href="#menu">Дивитись меню</a></div></div></div></section>
+
+  <section class="slide r" id="s2"><div class="in"><span class="bg">Margherita</span>
+    <span class="tag t-l a" style="--d:0">Базилік</span><span class="tag t-l b" style="--d:1">Оливкова олія</span>
+    <span class="tag t-r c" style="--d:2">Сан-Марцано</span><span class="tag t-r d" style="--d:3">Фіор-ді-латте</span>
+    <div class="tx"><h2>Маргарита Росса</h2><p class="price">190 ₴</p>
+      <p>Томати Сан-Марцано, моцарела фіор-ді-латте, свіжий базилік і краплі олії. Проста піца без жодного зайвого інгредієнта.</p>
+      <a class="btn" href="#contact">Замовити</a></div></div></section>
+
+  <section class="slide l" id="s3"><div class="in"><span class="bg">Quattro</span>
+    <div class="tx"><h2>Кватро Формаджі</h2><p class="price">245 ₴</p>
+      <p>Моцарела, горгонзола, пармезан і фонтіна. Наприкінці — нитка акацієвого меду.</p>
+      <a class="btn" href="#contact">Замовити</a></div></div></section>
+
+  <section class="slide r" id="s4"><div class="in"><span class="bg">Funghi</span>
+    <div class="tx"><h2>Фунджі Тартуфо</h2><p class="price">265 ₴</p>
+      <p>Печериці та лісові гриби, трюфельний крем, тім'ян і пекоріно. Подаємо одразу з печі.</p>
+      <a class="btn" href="#contact">Замовити</a></div></div></section>
+</div>
+
+<section id="menu"><span class="bg">Menu</span>
+  <h2>Наше меню</h2>
+  <div class="grid">
+    <article class="card"><h3>Діаволо</h3><p>Пепероні, томати, моцарела, чилі-олія</p><b>210 ₴</b><i>+</i></article>
+    <article class="card"><h3>Маргарита Росса</h3><p>Сан-Марцано, фіор-ді-латте, базилік</p><b>190 ₴</b><i>+</i></article>
+    <article class="card"><h3>Кватро Формаджі</h3><p>Чотири сири та медова нитка</p><b>245 ₴</b><i>+</i></article>
+    <article class="card"><h3>Фунджі Тартуфо</h3><p>Гриби, трюфельний крем, пекоріно</p><b>265 ₴</b><i>+</i></article>
+  </div>
+</section>
+
+<section id="reviews"><span class="bg">Love</span>
+  <h2>Що кажуть гості</h2>
+  <div class="polas">
+    <figure><blockquote>Кора хрустить, а середина м'яка. Така піца буває лише біля справжньої печі.</blockquote><figcaption>Олена, постійна гостя</figcaption></figure>
+    <figure><blockquote>Кватро Формаджі з медом — замовляємо щоп'ятниці всією командою.</blockquote><figcaption>Андрій, дизайнер</figcaption></figure>
+    <figure><blockquote>Доставили за 25 хвилин, і піца приїхала гарячою.</blockquote><figcaption>Марія, мама двох</figcaption></figure>
+  </div>
+</section>
+
+<section id="contact">
+  <div class="dark">
+    <h2>Голодні? Піч вже гаряча.</h2>
+    <p>Київ, вул. Вогняна, 12 · щодня 11:00–23:00 · +38 044 000 00 00</p>
+    <div class="row"><a class="btn" href="#contact">Замовити</a><a class="btn ghost" href="tel:+380440000000">Подзвонити</a></div>
+  </div>
+</section>
+</main>
+
+<footer><a class="logo" href="#story">Forno<br>Rosso</a><p>Демо-концепт · вигадані назви, ціни та адреса</p></footer>
+</body>
+</html>
